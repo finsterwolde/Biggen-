@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Behandelde hokken</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EDF1EE;--surface:#fff;--ink:#1B2620;--muted:#5B6B62;--line:#CBD6CE;--accent:#1F6F5B;--accent-ink:#fff;--mark:#F2B84B;--mark-ink:#3A2600;--today:#DCEBE4;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121A16;--surface:#1B2620;--ink:#E8F0EB;--muted:#9BB0A4;--line:#2E3D35;--accent:#4FB596;--accent-ink:#06231A;--mark:#E0A63A;--mark-ink:#201400;--today:#23352C;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121A16;--surface:#1B2620;--ink:#E8F0EB;--muted:#9BB0A4;--line:#2E3D35;--accent:#4FB596;--accent-ink:#06231A;--mark:#E0A63A;--mark-ink:#201400;--today:#23352C;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0 auto;max-width:640px;background:var(--bg);color:var(--ink);font:400 17px/1.4 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);padding:12px 16px 4px}
+h1{font-size:22px;margin:0 0 10px}
+.ph{display:none}
+.bar{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.btn{font:inherit;min-height:44px;min-width:44px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:0 12px;cursor:pointer}
+.wk{flex:1;text-align:center;line-height:1.2}
+.wk b{display:block;font-size:18px}
+.wk span{font-size:14px;color:var(--muted)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:8px}
+.seg button{flex:1;font:inherit;min-height:44px;border:0;background:var(--surface);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:4px 16px 10px}
+.day{font:inherit;border:1px solid var(--line);border-top:6px solid var(--c);background:var(--surface);color:var(--ink);border-radius:10px;padding:6px 0;display:flex;flex-direction:column;align-items:center;min-height:68px;cursor:pointer}
+.day span{font-size:13px;color:var(--muted)}
+.day b{font-size:20px}
+.day i{font-style:normal;font-size:12px;min-height:18px;font-weight:700;padding:0 6px;border-radius:8px}
+.day i.n{background:var(--mark);color:var(--mark-ink)}
+.day.today{box-shadow:inset 0 0 0 2px var(--ink)}
+.day.on{background:var(--c);color:var(--t)}
+.day.on i.n{background:var(--t);color:var(--c)}
+.day.on span{color:inherit}
+.list{list-style:none;margin:0;padding:0 16px 16px;display:grid;gap:6px}
+.list li{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 12px;min-height:56px;cursor:pointer}
+.afd{flex:none;width:36px;font-size:22px;font-weight:700;color:var(--accent)}
+.chips{flex:1;display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--mark);color:var(--mark-ink);font-weight:400;border-radius:8px;padding:2px 10px;font-size:17px;border:0;font-family:inherit}
+.none{color:var(--muted);font-size:15px}
+.add{flex:none;width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:26px;line-height:1;display:grid;place-items:center}
+.wrap{overflow-x:auto;margin:4px 16px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:6px 4px;text-align:center;font-size:15px;vertical-align:top;min-width:64px}
+th:first-child,td:first-child{position:sticky;left:0;background:var(--surface);font-weight:700;color:var(--accent);min-width:48px}
+td{cursor:pointer;word-break:break-word}
+th.d{background:var(--c);color:var(--t)}
+td.d{background:color-mix(in srgb,var(--c) 16%,var(--surface))}
+td.t{box-shadow:inset 0 0 0 2px var(--c)}
+th.t{box-shadow:inset 0 -4px 0 var(--ink)}
+td .chip{display:inline-block;font-size:14px;padding:0 6px;margin:1px}
+.tools{display:flex;gap:8px;padding:0 16px 16px}
+.tools .btn{flex:1}
+.note{padding:0 16px 24px;color:var(--muted);font-size:14px;margin:0}
+#sheet[hidden]{display:none}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}
+.panel{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--surface);border-radius:18px 18px 0 0;border-top:8px solid var(--c,var(--accent));padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-width:640px;margin:0 auto;display:grid;gap:12px;max-height:88vh;overflow-y:auto}
+.panel h2{font-size:20px;margin:0}
+.row{display:flex;gap:8px}
+input,select{flex:1;min-width:0;font:inherit;font-size:20px;min-height:48px;border:2px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink)}
+.primary{font:inherit;font-weight:700;min-height:48px;padding:0 18px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.hint{font-size:14px;color:var(--muted);margin:0}
+textarea{width:100%;font:inherit;font-size:14px;border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);resize:vertical}
+#xp[hidden]{display:none}
+.note.x{display:flex;gap:20px;flex-wrap:wrap}
+#np[hidden],#mp[hidden]{display:none}
+#tmsg:empty{display:none}
+.nrow{padding:0 16px 10px}
+.nrow .btn{width:100%}
+.nt{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.nt small{color:var(--muted)}
+.nt p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#err{color:var(--ink);font-weight:700;margin:0}
+.f{display:grid;gap:8px}
+.f input,.f select{font-size:18px}
+.ent{font:inherit;text-align:left;min-height:44px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:6px 12px;cursor:pointer}
+.ent b{color:var(--accent)}
+h3{font-size:17px;margin:12px 16px 4px}
+.setup{margin:16px;padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;display:grid;gap:12px}
+.setup h3{margin:0}
+.bedr{margin:-6px 0 6px;min-height:36px;font-size:15px}
+.tabs{display:flex;gap:6px;padding:0 0 8px}
+.tabs button{flex:1;font:inherit;min-height:48px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;cursor:pointer;line-height:1.2}
+.tabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.tabs small{font-weight:400;font-size:12px}
+.bdg{background:#D32F2F;color:#fff;border-radius:9px;padding:0 6px;font-size:12px}
+.att{margin:0 16px 12px;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;display:grid;gap:8px}
+.att h3{margin:0;font-size:17px}
+.ar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font:inherit;color:inherit;background:none;border:0;text-align:left;width:100%;padding:6px 0}
+button.ar{cursor:pointer;border-top:1px solid var(--line)}
+.ar.dn{opacity:.5}
+.ac{border-radius:8px;padding:2px 10px;font-weight:400;background:var(--ink);color:var(--bg)}
+.ac.f{background:#D32F2F;color:#fff}
+.ac.nw{font-weight:800;text-decoration:underline}
+.chip.nw{font-weight:800;text-decoration:underline}
+.chk{display:flex;align-items:center;gap:10px;font-size:17px}
+.chk input{flex:none;width:26px;height:26px;min-height:0;padding:0}
+.lnk{font:inherit;background:none;border:0;color:var(--accent);text-decoration:underline;min-height:44px;padding:0;cursor:pointer}
+table.l td{text-align:left}
+@media print{
+ :root{padding:0}
+ body{background:#fff;color:#000;max-width:none}
+ body::before,header,.days,.tools,.note,.nrow,#sheet{display:none!important}
+ .ph{display:block;font-size:18px;margin:0 0 8px}
+ .wrap{overflow:visible;border:0;margin:0}
+ table{min-width:0;font-size:11px}
+ th,td{border:1px solid #000;background:#fff!important;color:#000!important;min-width:0}
+ .chip{background:none;color:#000;border:1px solid #000}
+ th.d{background:var(--c)!important;color:var(--t)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Behandelde hokken</h1>
+  <button class="lnk bedr" id="bedr" hidden></button>
+  <div class="seg" role="group" aria-label="Weergave">
+    <button data-v="dag" aria-pressed="true">Dag</button>
+    <button data-v="week" aria-pressed="false">Week</button>
+  </div>
+  <div class="bar">
+    <button class="btn" id="prev" aria-label="Vorige week">‹</button>
+    <div class="wk"><b id="wk"></b><span id="range"></span></div>
+    <button class="btn" id="today">Vandaag</button>
+    <button class="btn" id="next" aria-label="Volgende week">›</button>
+  </div>
+  <div class="tabs" id="tabs" hidden></div>
+</header>
+<h2 class="ph" id="ph"></h2>
+<main id="app"></main>
+<div class="tools" id="tools" hidden>
+  <button class="btn" id="print">Afdrukken</button>
+  <button class="btn" id="save">Bewaar week</button>
+  <button class="btn" id="cpy">Kopieer tekst</button>
+</div>
+<p class="note" id="tmsg" role="status" style="padding-bottom:8px"></p>
+<p class="note" id="status">Laden…</p>
+<p class="note"><button class="lnk" id="cfg" hidden>Bedrijfsgegevens wijzigen</button></p>
+<p class="note x"><button class="lnk" id="xbtn">Exporteer gegevens</button><button class="lnk" id="ibtn">Importeer gegevens</button><button class="lnk" id="mbtn">Medicijnen en batchnummers</button></p>
+
+<div id="np" hidden>
+  <div class="scrim" id="nscrim"></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="nt">
+    <h2 id="nt"></h2>
+    <div id="nl" class="f"></div>
+    <button class="btn" id="nall" hidden></button>
+    <textarea id="ni" rows="3" maxlength="500" placeholder="Nieuwe opmerking" aria-label="Nieuwe opmerking"></textarea>
+    <button class="primary" id="nadd">Toevoegen</button>
+    <p id="nerr" class="hint" role="alert"></p>
+    <button class="btn" id="ndone">Sluiten</button>
+  </div>
+</div>
+
+<div id="xp" hidden>
+  <div class="scrim" id="xscrim"></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="xt">
+    <h2 id="xt"></h2>
+    <p class="hint" id="xh"></p>
+    <textarea id="xc" rows="5" spellcheck="false" aria-label="Code"></textarea>
+    <input type="file" id="xf" accept=".json,.txt" hidden>
+    <div class="row"><button class="primary" id="xa"></button><button class="btn" id="xb"></button></div>
+    <p id="xm" class="hint" role="status"></p>
+    <button class="btn" id="xdone">Sluiten</button>
+  </div>
+</div>
+
+<div id="sheet" hidden>
+  <div class="scrim" id="scrim"></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="st">
+    <h2 id="st"></h2>
+    <div id="sc" class="f"></div>
+    <div class="f">
+      <input id="hn" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="Hoknummer" aria-label="Hoknummer">
+      <select id="nb" aria-label="Aantal dieren"><option value="1">1 dier</option><option value="2">2 dieren</option><option value="3">3 dieren</option><option value="4">4 dieren</option><option value="5">5 dieren</option><option value="6">6 dieren</option><option value="7">7 dieren</option><option value="8">8 dieren</option><option value="9">9 dieren</option></select>
+      <label class="chk"><input type="checkbox" id="nw"> Nieuw dier erbij (loopt apart verder)</label>
+      <select id="re" aria-label="Reden van behandeling"><option value="">Kies reden</option></select>
+      <input id="rx" hidden maxlength="40" placeholder="Andere reden" aria-label="Andere reden">
+      <select id="mi" aria-label="Middel"><option value="">Kies middel</option></select>
+      <input id="mx" hidden maxlength="40" placeholder="Naam van het middel" aria-label="Ander middel">
+      <input id="bn" autocomplete="off" maxlength="30" placeholder="Batchnummer" aria-label="Batchnummer">
+      <button class="lnk" id="mbtn2">Medicijnen en batchnummers aanpassen</button>
+      <button class="primary" id="ad">Toevoegen</button>
+    </div>
+    <p id="err" role="alert"></p>
+    <p class="hint">Tik op een regel om die te verwijderen.</p>
+    <button class="btn" id="done">Klaar</button>
+  </div>
+</div>
+
+<div id="mp" hidden>
+  <div class="scrim" id="mscrim"></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="mt">
+    <h2 id="mt">Medicijnen en batchnummers</h2>
+    <div id="ml" class="f"></div>
+    <p id="mmsg" class="hint" role="alert"></p>
+    <button class="primary" id="msave">Opslaan</button>
+    <button class="btn" id="mdone">Annuleren</button>
+  </div>
+</div>
+
+<script>
+var AFD = 0, STALLEN = [], KOPPEL = {}, BATCHES = {}, stal = 0, NAAM = '', UBN = '', ready = false, setup = false;
+var KL = ['#E8730C', '#2E9E4F', '#2B2B2B', '#D32F2F', '#1E63D6', '#8E44AD', '#F2C200'];
+var KT = ['#fff', '#fff', '#fff', '#fff', '#fff', '#fff', '#1B1B1B'];
+function kl(i) { return '--c:' + KL[i] + ';--t:' + KT[i]; }
+function bedrijfTekst() { return (NAAM || '') + (NAAM && UBN ? ', ' : '') + (UBN ? 'UBN ' + UBN : ''); }
+function startOf(k) { var s = 1; for (var i = 0; i < k; i++) s += STALLEN[i]; return s; }
+function koppelFields() {
+  return '<div class="f">' + REDENEN.map(function (r) {
+    return '<p class="hint">' + r + '</p><select class="km" data-r="' + r + '" aria-label="Middel bij ' + r + '"><option value="">Geen vaste keuze</option>' + MIDDELEN.map(function (m) { return '<option' + (KOPPEL[r] === m ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select>';
+  }).join('') + '</div>';
+}
+var ATT = [];
+function dayMap(dt) {
+  var x = days[iso(dt)], r = {};
+  if (!x || !x.a) return r;
+  Object.keys(x.a).forEach(function (a) {
+    Object.keys(x.a[a]).forEach(function (k) {
+      var v = x.a[a][k];
+      if (!(tv(v) > 0)) return;
+      var h = (v && v.h) || k, m = (v && v.m) || '';
+      var cnt = (v && v.n) || 1, key = a + '|' + h + '|' + m;
+      r[key] = r[key] || { a: +a, h: h, m: m, n: 0, f: 0 };
+      if (v && v.nw) r[key].f += cnt; else r[key].n += cnt;
+      if (tv(v) > (r[key].t || 0)) { r[key].t = tv(v); r[key].r = (v && v.r) || ''; r[key].b = (v && v.b) || ''; }
+    });
+  });
+  return r;
+}
+function step(cs, d, cn, cf, REQ, GAP, asg, ctr) {
+  var act = cs.filter(function (c) { return c.doses < REQ && d - c.last <= GAP; }).sort(function (p, q) { return p.id - q.id; }), left = cn, i;
+  for (i = 0; i < act.length && left > 0; i++) {
+    var c = act[i], k = Math.min(left, c.size);
+    if (k < c.size) cs.push({ id: c.id, oid: c.oid, size: c.size - k, doses: c.doses, last: c.last, late: c.late });
+    c.size = k; c.doses++; c.last = d; left -= k;
+    asg[c.oid] = (asg[c.oid] || 0) + k;
+  }
+  if (left > 0) { var o = ++ctr.n; cs.push({ id: o, oid: o, size: left, doses: 1, last: d, late: act.length > 0 }); asg[o] = left; }
+  if (cf > 0) { var o2 = ++ctr.n; cs.push({ id: o2, oid: o2, size: cf, doses: 1, last: d, late: true }); asg[o2] = cf; }
+}
+function attentie() {
+  var d0 = addDays(start, sel), M = [], keys = {}, out = [], i;
+  for (i = 6; i >= 0; i--) {
+    var mp = dayMap(addDays(d0, -i));
+    M.push(mp);
+    Object.keys(mp).forEach(function (k) { keys[k] = mp[k]; });
+  }
+  Object.keys(keys).forEach(function (k) {
+    var info = keys[k], flor = /florkem/i.test(info.m), REQ = flor ? 2 : 3, GAP = flor ? 4 : 2, cs = [], ctr = { n: 0 }, j, e;
+    for (j = 0; j < 6; j++) { e = M[j][k]; step(cs, j, e ? e.n : 0, e ? e.f : 0, REQ, GAP, {}, ctr); }
+    var due = cs.filter(function (c) { var g = 6 - c.last; return c.doses < REQ && (flor ? g >= 2 && g <= 3 : g >= 1 && g <= 2); }).map(function (c) { return { oid: c.oid, size: c.size, doses: c.doses, late: c.late }; });
+    if (!due.length) return;
+    var asg = {};
+    e = M[6][k];
+    step(cs, 6, e ? e.n : 0, e ? e.f : 0, REQ, GAP, asg, ctr);
+    due.forEach(function (c) {
+      var got = asg[c.oid] || 0;
+      out.push({ a: info.a, h: info.h, m: info.m, n: got >= c.size ? c.size : c.size - got, flor: flor, late: c.late, dose: c.doses + 1, req: REQ, r: info.r || '', b: info.b || '', done: got >= c.size });
+    });
+  });
+  out.sort(function (p, q) { return p.a - q.a || String(p.h).localeCompare(String(q.h), 'nl', { numeric: true }); });
+  out.forEach(function (e, i) { e.i = i; });
+  return out;
+}
+function badge(k, n) {
+  var f = startOf(k), c = ATT.filter(function (e) { return !e.done && e.a >= f && e.a < f + n; }).length;
+  return c ? ' <b class="bdg">' + c + '</b>' : '';
+}
+function attHtml() {
+  var l = ATT.filter(function (e) { return e.a >= lo() && e.a <= hi(); });
+  if (!l.length) return '';
+  return '<div class="att"><h3>Let op: deze dieren moet je vandaag behandelen</h3><p class="hint">Tik op een regel om hem in te vullen.</p>' + l.map(function (e) {
+    return '<' + (e.done ? 'div' : 'button') + ' class="ar' + (e.done ? ' dn' : '') + '"' + (e.done ? '' : ' data-att="' + e.i + '"') + '><b>Afd ' + e.a + '</b><span class="ac' + (e.flor ? ' f' : '') + (e.late ? ' nw' : '') + '">Hok ' + esc(e.h) + (e.n > 1 ? ' (' + e.n + ')' : '') + '</span><span>' + esc(e.m) + ', dosis ' + e.dose + '/' + e.req + (e.late ? ', nieuw dier' : '') + (e.done ? ' ✓' : '') + '</span>' + (e.done ? '</div>' : '</button>');
+  }).join('') + '</div>';
+}
+function lo() { return startOf(stal); }
+function hi() { return startOf(stal) + STALLEN[stal] - 1; }
+function stalFields(n) {
+  var h = '<p class="hint">Aantal afdelingen per stal</p>';
+  for (var k = 0; k < n; k++) h += '<input class="sa" type="number" inputmode="numeric" min="1" max="99" value="' + (STALLEN[k] || '') + '" placeholder="Stal ' + (k + 1) + ': aantal afdelingen" aria-label="Stal ' + (k + 1) + ', aantal afdelingen">';
+  return h;
+}
+function setupHtml() {
+  return '<div class="setup"><h3>Bedrijfsgegevens</h3><p class="hint">Dit stel je eenmalig in. Later wijzigen kan altijd.</p><input id="bnaam" maxlength="60" value="' + esc(NAAM) + '" placeholder="Bedrijfsnaam" aria-label="Bedrijfsnaam"><input id="bubn" inputmode="numeric" maxlength="10" value="' + esc(UBN) + '" placeholder="UBN-nummer" aria-label="UBN-nummer"><p class="hint">Aantal stallen</p><input id="stn" type="number" inputmode="numeric" min="1" max="9" value="' + (STALLEN.length || 1) + '" aria-label="Aantal stallen"><div id="stl" class="f">' + stalFields(STALLEN.length || 1) + '</div><button class="primary" id="afds">Opslaan</button>' + (AFD ? '<button class="btn" id="afdc">Annuleren</button>' : '') + '<p id="afde" class="hint"></p></div>';
+}
+function saveAfd() {
+  var st = [].map.call(document.querySelectorAll('.sa'), function (x) { return Math.round(+x.value); }), er = document.getElementById('afde');
+  var n = st.reduce(function (p, x) { return p + x; }, 0);
+  var naam = document.getElementById('bnaam').value.trim(), ubn = document.getElementById('bubn').value.replace(/\D/g, '');
+  if (!naam || !ubn) { er.textContent = 'Vul de bedrijfsnaam en het UBN-nummer in.'; return; }
+  if (!st.length || st.some(function (x) { return !(x >= 1 && x <= 99); })) { er.textContent = 'Vul bij elke stal het aantal afdelingen in (1 tot 99).'; return; }
+  var kp = KOPPEL;
+  if (db) {
+    db.doc('instellingen/algemeen').set({ afd: n, stallen: st, koppel: kp, batches: BATCHES, naam: naam, ubn: ubn }).then(function () { setup = false; render(); }).catch(function () { er.textContent = 'Opslaan is niet gelukt. Misschien mag je dit niet wijzigen.'; });
+  } else {
+    try { localStorage.setItem('afd', String(n)); localStorage.setItem('stallen', JSON.stringify(st)); localStorage.setItem('koppel', JSON.stringify(kp)); localStorage.setItem('bedrijf', JSON.stringify({ naam: naam, ubn: ubn })); } catch (e) {}
+    AFD = n; STALLEN = st; KOPPEL = kp; NAAM = naam; UBN = ubn; setup = false; render();
+  }
+}
+var MIDDELEN = ['Pen Ject 30', 'Depociline', 'Florkem', 'Octaciline', 'Vetmulin'];
+var REDENEN = ['Longontsteking', 'Kreupel', 'Streptokokken', 'Diarree'];
+function setReden(v) {
+  var s = document.getElementById('re'), x = document.getElementById('rx'), ok = REDENEN.indexOf(v) > -1;
+  s.value = ok ? v : (v ? 'Anders' : '');
+  x.hidden = s.value !== 'Anders';
+  x.value = ok ? '' : (v || '');
+}
+function getReden() {
+  var s = document.getElementById('re');
+  return s.value === 'Anders' ? document.getElementById('rx').value.trim() : s.value;
+}
+function setMiddel(v) {
+  var s = document.getElementById('mi'), x = document.getElementById('mx'), ok = MIDDELEN.indexOf(v) > -1;
+  s.value = ok ? v : (v ? 'Anders' : '');
+  x.hidden = s.value !== 'Anders';
+  x.value = ok ? '' : (v || '');
+}
+function getMiddel() {
+  var s = document.getElementById('mi');
+  return s.value === 'Anders' ? document.getElementById('mx').value.trim() : s.value;
+}
+var DAGEN = ['ma','di','wo','do','vr','za','zo'];
+var MAANDEN = ['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+var db = null, unsub = null, tm = null, days = {}, cur = null, view = 'dag';
+
+function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function monday(d) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+function weekNr(d) {
+  var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
+  var y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+  return Math.ceil(((t - y) / 864e5 + 1) / 7);
+}
+var start = monday(new Date());
+var sel = (new Date().getDay() + 6) % 7;
+function dstr(i) { var x = addDays(start, i); return x.getDate() + ' ' + MAANDEN[x.getMonth()]; }
+function rangeText() { return dstr(0) + ' tot ' + dstr(6) + ' ' + addDays(start, 6).getFullYear(); }
+function setStatus(t) { document.getElementById('status').textContent = t; }
+
+function loadLocal() { try { return JSON.parse(localStorage.getItem('hokken2') || '{}'); } catch (e) { return {}; } }
+function saveLocal() { try { localStorage.setItem('hokken2', JSON.stringify(days)); } catch (e) {} }
+
+function tv(v) { return v && typeof v === 'object' ? v.t : v; }
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function entries() {
+  var r = [];
+  for (var i = 0; i < 7; i++) {
+    var x = days[iso(addDays(start, i))];
+    if (!x || !x.a) continue;
+    Object.keys(x.a).map(Number).sort(function (p, q) { return p - q; }).forEach(function (a) {
+      var m = x.a[a];
+      Object.keys(m).forEach(function (h) {
+        var v = m[h];
+        if (tv(v) > 0) r.push({ i: i, a: a, k: h, h: (v && v.h) || h, n: (v && v.n) || 1, t: tv(v), m: (v && v.m) || '', b: (v && v.b) || '', r: (v && v.r) || '', w: !!(v && v.nw) });
+      });
+    });
+  }
+  return r;
+}
+function get(d, a) {
+  var x = days[iso(addDays(start, d))], m = x && x.a && x.a[a];
+  if (!m) return [];
+  return Object.keys(m).filter(function (k) { return tv(m[k]) > 0; }).sort(function (p, q) { return tv(m[p]) - tv(m[q]); }).map(function (k) { var v = m[k]; return (v && v.nw ? '+' : '') + ((v && v.h) || k) + (v && v.n > 1 ? ' (' + v.n + ')' : ''); });
+}
+function countDay(d) { var n = 0; for (var a = lo(); a <= hi(); a++) n += get(d, a).length; return n; }
+function chips(l) { return l.map(function (x) { var w = x.charAt(0) === '+'; return '<span class="chip' + (w ? ' nw' : '') + '">' + (w ? x.slice(1) : x) + '</span>'; }).join(''); }
+
+function subscribe() {
+  if (unsub) { unsub(); unsub = null; }
+  if (!db) return;
+  clearTimeout(tm);
+  tm = setTimeout(function () { setStatus('De gegevens zijn nog niet bereikbaar. Wat je ziet kan verouderd zijn.'); }, 10000);
+  unsub = db.collection('dagen').where('d', '>=', iso(addDays(start, -6))).where('d', '<=', iso(addDays(start, 6))).onSnapshot(function (snap) {
+    if (!snap.metadata.fromCache) { clearTimeout(tm); setStatus('Gedeeld met iedereen die deze pagina mag gebruiken.'); }
+    days = {};
+    snap.docs.forEach(function (x) { days[x.id] = x.data(); });
+    render();
+    if (cur) renderSheet();
+  }, function () { clearTimeout(tm); setStatus('De verbinding is verbroken. Laad de pagina opnieuw.'); });
+}
+
+var q = Promise.resolve();
+function write(date, a, hok, val) {
+  if (!db) {
+    var x = days[date] || (days[date] = { d: date, a: {} });
+    (x.a[a] = x.a[a] || {})[hok] = val;
+    saveLocal(); render(); if (cur) renderSheet();
+    return;
+  }
+  var patch = { d: date, a: {} };
+  patch.a[a] = {}; patch.a[a][hok] = val;
+  var ref = db.doc('dagen/' + date);
+  q = q.then(function () {
+    return ref.update(patch).catch(function (e) {
+      if (e && e.code === 'invalid_argument') return ref.set(patch);
+      throw e;
+    });
+  }).catch(function () {
+    wfail = true;
+    document.getElementById('err').textContent = 'Opslaan is niet gelukt. Misschien mag je hier niet in schrijven.';
+  });
+}
+
+function render() {
+  var today = iso(new Date()), i, a, h = '';
+  document.getElementById('wk').textContent = 'Week ' + weekNr(start);
+  document.getElementById('range').textContent = rangeText();
+  document.getElementById('ph').textContent = (bedrijfTekst() ? bedrijfTekst() + '. ' : '') + 'Behandelde hokken, ' + (STALLEN.length > 1 ? 'stal ' + (stal + 1) + ', ' : '') + 'week ' + weekNr(start) + ' (' + rangeText() + ')';
+  document.getElementById('tools').hidden = view !== 'week';
+  document.querySelectorAll('.seg button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === view)); });
+  document.getElementById('cfg').hidden = !AFD || setup;
+  var bb = document.getElementById('bedr');
+  bb.hidden = !ready || !AFD || setup;
+  bb.textContent = bedrijfTekst() || 'Bedrijfsnaam en UBN invullen';
+  if (stal >= STALLEN.length) stal = 0;
+  ATT = ready && AFD && !setup ? attentie() : [];
+  var tb = document.getElementById('tabs');
+  tb.hidden = !ready || !AFD || setup || STALLEN.length < 2;
+  if (!tb.hidden) tb.innerHTML = STALLEN.map(function (n, k) { return '<button data-s="' + k + '" aria-pressed="' + (k === stal) + '">Stal ' + (k + 1) + '<br><small>' + startOf(k) + ' t/m ' + (startOf(k) + n - 1) + '</small>' + badge(k, n) + '</button>'; }).join('');
+  if (!AFD || setup) document.getElementById('tools').hidden = true;
+  if (!ready) { document.getElementById('app').innerHTML = ''; return; }
+  if (!AFD || setup) { document.getElementById('app').innerHTML = setupHtml(); return; }
+  if (view === 'dag') {
+    h += notesBtn() + '<div class="days">';
+    for (i = 0; i < 7; i++) {
+      var c = countDay(i), d = addDays(start, i);
+      h += '<button class="day' + (i === sel ? ' on' : '') + (iso(d) === today ? ' today' : '') + '" data-d="' + i + '" style="' + kl(i) + '"><span>' + DAGEN[i] + '</span><b>' + d.getDate() + '</b><i' + (c ? ' class="n"' : '') + '>' + (c || '') + '</i></button>';
+    }
+    h += '</div>' + attHtml() + '<ul class="list">';
+    for (a = lo(); a <= hi(); a++) {
+      var l = get(sel, a);
+      h += '<li data-a="' + a + '"><div class="afd">' + a + '</div><div class="chips">' + (l.length ? chips(l) : '<span class="none">Geen</span>') + '</div><span class="add" aria-hidden="true">+</span></li>';
+    }
+    h += '</ul>';
+  } else {
+    h += notesBtn() + '<div class="wrap"><table><thead><tr><th>Afd</th>';
+    for (i = 0; i < 7; i++) h += '<th class="d' + (iso(addDays(start, i)) === today ? ' t' : '') + '" style="' + kl(i) + '">' + DAGEN[i] + '<br>' + addDays(start, i).getDate() + '</th>';
+    h += '</tr></thead><tbody>';
+    for (a = lo(); a <= hi(); a++) {
+      h += '<tr><td>' + a + '</td>';
+      for (i = 0; i < 7; i++) h += '<td data-d="' + i + '" data-a="' + a + '" class="d' + (iso(addDays(start, i)) === today ? ' t' : '') + '" style="' + kl(i) + '">' + chips(get(i, a)) + '</td>';
+      h += '</tr>';
+    }
+    h += '</tbody></table></div>';
+    var en = entries().filter(function (e) { return e.a >= lo() && e.a <= hi(); });
+    if (en.length) {
+      h += '<h3>Behandelingen deze week</h3><div class="wrap"><table class="l"><thead><tr><th>Dag</th><th>Afd</th><th>Hok</th><th>Dieren</th><th>Middel</th><th>Batch</th><th>Reden</th></tr></thead><tbody>';
+      en.forEach(function (e) { h += '<tr><td>' + DAGEN[e.i] + ' ' + dstr(e.i) + '</td><td>' + e.a + '</td><td>' + esc(e.h) + '</td><td>' + e.n + '</td><td>' + esc(e.m) + '</td><td>' + esc(e.b) + '</td><td>' + esc(e.r) + '</td></tr>'; });
+      h += '</tbody></table></div>';
+    }
+  }
+  document.getElementById('app').innerHTML = h;
+}
+
+function openSheet(d, a) {
+  cur = { d: d, a: a };
+  document.getElementById('err').textContent = '';
+  try { var L = JSON.parse(localStorage.getItem('laatste') || '{}'); setMiddel(L.m || ''); document.getElementById('bn').value = BATCHES[L.m] || L.b || ''; } catch (e) { setMiddel(''); }
+  document.getElementById('nb').value = '1';
+  setReden('');
+  document.getElementById('nw').checked = false;
+  document.getElementById('sheet').hidden = false;
+  renderSheet();
+  document.getElementById('hn').focus();
+}
+function renderSheet() {
+  var l = get(cur.d, cur.a);
+  document.getElementById('st').textContent = 'Afdeling ' + cur.a + ', ' + DAGEN[cur.d] + ' ' + dstr(cur.d);
+  document.querySelector('#sheet .panel').style.setProperty('--c', KL[cur.d]);
+  var en = entries().filter(function (e) { return e.i === cur.d && e.a === cur.a; });
+  document.getElementById('sc').innerHTML = en.length
+    ? en.map(function (e) { return '<button class="ent" data-h="' + esc(e.k) + '" aria-label="Verwijder hok ' + esc(e.h) + '">Hok ' + esc(e.h) + (e.n > 1 ? ', ' + e.n + ' dieren' : '') + ', ' + esc(e.m) + ', batch ' + esc(e.b) + (e.r ? ', ' + esc(e.r) : '') + (e.w ? ', nieuw dier' : '') + ' <b>×</b></button>'; }).join('')
+    : '<span class="none">Nog geen hokken genoteerd</span>';
+}
+function addHok() {
+  var inp = document.getElementById('hn');
+  var v = inp.value.replace(/[^0-9A-Za-z-]/g, '');
+  var m = getMiddel(), b = document.getElementById('bn').value.trim(), n = +document.getElementById('nb').value || 1, r = getReden();
+  document.getElementById('err').textContent = '';
+  if (!v) { inp.focus(); return; }
+  if (!m || !b || !r) { document.getElementById('err').textContent = 'Vul het middel, het batchnummer en de reden in.'; return; }
+  try { localStorage.setItem('laatste', JSON.stringify({ m: m, b: b })); } catch (e) {}
+  var t = Date.now();
+  write(iso(addDays(start, cur.d)), cur.a, 'e' + t.toString(36), { t: t, h: v, m: m, b: b, n: n, r: r, nw: document.getElementById('nw').checked });
+  document.getElementById('nb').value = '1';
+  setReden('');
+  document.getElementById('nw').checked = false;
+  inp.value = '';
+  inp.focus();
+}
+function closeSheet() { document.getElementById('sheet').hidden = true; cur = null; }
+
+function shiftWeek(n) {
+  start = n === 0 ? monday(new Date()) : addDays(start, 7 * n);
+  if (n === 0) sel = (new Date().getDay() + 6) % 7;
+  if (db) days = {};
+  subscribe(); render();
+}
+
+function sheetHtml() {
+  var h = '<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Behandelde hokken week ' + weekNr(start) + '</title><style>body{font-family:Arial,sans-serif;margin:16px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:4px;font-size:12px;text-align:center;vertical-align:top}th:first-child,td:first-child{font-weight:bold;width:40px}p{font-size:12px}</style></head><body>';
+  h += '<h2>Behandelde hokken (antibiotica), week ' + weekNr(start) + '</h2>' + (bedrijfTekst() ? '<p><b>' + esc(bedrijfTekst()) + '</b></p>' : '') + '<p>' + rangeText() + '</p><table><tr><th>Afd</th>';
+  for (var i = 0; i < 7; i++) h += '<th style="background:' + KL[i] + ';color:' + KT[i] + ';print-color-adjust:exact;-webkit-print-color-adjust:exact">' + DAGEN[i] + ' ' + dstr(i) + '</th>';
+  h += '</tr>';
+  for (var a = 1; a <= AFD; a++) {
+    h += '<tr><td>' + a + '</td>';
+    for (i = 0; i < 7; i++) h += '<td>' + get(i, a).map(function (x) { return x.charAt(0) === '+' ? '<b>' + x.slice(1) + '</b>' : x; }).join(', ') + '</td>';
+    h += '</tr>';
+  }
+  h += '</table><h3>Behandelingen</h3><table><tr><th>Dag</th><th>Afd</th><th>Hok</th><th>Dieren</th><th>Middel</th><th>Batchnummer</th><th>Reden</th></tr>';
+  entries().forEach(function (e) { h += '<tr><td>' + DAGEN[e.i] + ' ' + dstr(e.i) + '</td><td>' + e.a + '</td><td>' + esc(e.h) + '</td><td>' + e.n + '</td><td>' + esc(e.m) + '</td><td>' + esc(e.b) + '</td><td>' + esc(e.r) + '</td></tr>'; });
+  return h + '</table><p>Paraaf: ____________________ Datum: ______________</p></body></html>';
+}
+function fillBatch() {
+  var b = BATCHES[getMiddel()], inUse = Object.keys(BATCHES).some(function (k) { return BATCHES[k]; });
+  if (b) document.getElementById('bn').value = b; else if (inUse) document.getElementById('bn').value = '';
+}
+function openMeds() {
+  if (!AFD) return;
+  document.getElementById('ml').innerHTML = '<p class="hint">Batchnummer per medicijn. Nieuwe fles? Pas het hier aan.</p><div class="f">' + MIDDELEN.map(function (m, i) { return '<label class="hint" for="bm' + i + '">' + m + '</label><input class="bm" id="bm' + i + '" data-m="' + m + '" maxlength="30" autocomplete="off" placeholder="Batchnummer" value="' + esc(BATCHES[m] || '') + '">'; }).join('') + '</div><p class="hint">Welk medicijn hoort bij welke reden?</p>' + koppelFields();
+  document.getElementById('mmsg').textContent = '';
+  document.getElementById('mp').hidden = false;
+}
+function saveMeds() {
+  var bt = {}, kp = {}, er = document.getElementById('mmsg');
+  [].forEach.call(document.querySelectorAll('#mp .bm'), function (x) { bt[x.dataset.m] = x.value.trim().slice(0, 30); });
+  [].forEach.call(document.querySelectorAll('#mp .km'), function (x) { kp[x.dataset.r] = x.value; });
+  function ok() { BATCHES = bt; KOPPEL = kp; document.getElementById('mp').hidden = true; if (!document.getElementById('sheet').hidden) fillBatch(); }
+  if (db) {
+    db.doc('instellingen/algemeen').update({ koppel: kp, batches: bt }).then(ok).catch(function () { er.textContent = 'Opslaan is niet gelukt. Misschien mag je dit niet wijzigen.'; });
+    return;
+  }
+  try { localStorage.setItem('koppel', JSON.stringify(kp)); localStorage.setItem('batches', JSON.stringify(bt)); } catch (e) {}
+  ok();
+}
+document.getElementById('mbtn').onclick = openMeds;
+document.getElementById('mbtn2').onclick = openMeds;
+document.getElementById('msave').onclick = saveMeds;
+document.getElementById('mdone').onclick = function () { document.getElementById('mp').hidden = true; };
+document.getElementById('mscrim').onclick = function () { document.getElementById('mp').hidden = true; };
+function tmsg(t) { document.getElementById('tmsg').textContent = t; }
+function copyText(t) {
+  return new Promise(function (res) {
+    var ta = document.createElement('textarea'), ok = false;
+    ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    if (ok) { res(true); return; }
+    try { navigator.clipboard.writeText(t).then(function () { res(true); }, function () { res(false); }); } catch (e) { res(false); }
+  });
+}
+function weekText() {
+  var L = [], c = function (x) { return String(x).replace(/[\t\r\n]+/g, ' '); };
+  L.push((bedrijfTekst() ? c(bedrijfTekst()) + '. ' : '') + 'Behandelde hokken (antibiotica), week ' + weekNr(start) + ', ' + rangeText());
+  L.push(['Datum', 'Afdeling', 'Hok', 'Dieren', 'Middel', 'Batchnummer', 'Reden'].join('\t'));
+  entries().forEach(function (e) {
+    var d = addDays(start, e.i);
+    L.push([String(d.getDate()).padStart(2, '0') + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + d.getFullYear(), e.a, c(e.h), e.n, c(e.m), c(e.b), c(e.r)].join('\t'));
+  });
+  return L.join('\n');
+}
+async function saveWeek() {
+  var html = sheetHtml(), name = 'hokken-week-' + weekNr(start) + '.html';
+  tmsg('');
+  try {
+    var f = new File([html], name, { type: 'text/html' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Behandelde hokken week ' + weekNr(start) }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  try {
+    var dl = window.claude ? await claude.use('downloads') : null;
+    if (!dl) { tmsg('Bestand bewaren kan hier niet. Gebruik Kopieer tekst.'); return; }
+    await dl.save({ filename: name, data: html });
+  } catch (e) { if (!e || e.code !== 'declined') tmsg('Bewaren is niet gelukt. Gebruik Kopieer tekst.'); }
+}
+document.getElementById('cpy').onclick = function () {
+  copyText(weekText()).then(function (ok) { tmsg(ok ? 'Weekoverzicht gekopieerd. Plak het in een mail, notitie of Excel.' : 'Kopiëren lukt hier niet.'); });
+};
+
+document.getElementById('app').addEventListener('click', function (e) {
+  if (e.target.closest('#afds')) { saveAfd(); return; }
+  if (e.target.closest('[data-note]')) { openNotes(); return; }
+  var at = e.target.closest('[data-att]');
+  if (at) { attFill(+at.dataset.att); return; }
+  if (e.target.closest('#afdc')) { setup = false; render(); return; }
+  var day = e.target.closest('.day');
+  if (day) { sel = +day.dataset.d; render(); return; }
+  var li = e.target.closest('li[data-a]');
+  if (li) { openSheet(sel, +li.dataset.a); return; }
+  var td = e.target.closest('td[data-d]');
+  if (td) openSheet(+td.dataset.d, +td.dataset.a);
+});
+document.querySelector('.seg').addEventListener('click', function (e) {
+  var b = e.target.closest('button');
+  if (b) { view = b.dataset.v; render(); }
+});
+document.getElementById('prev').onclick = function () { shiftWeek(-1); };
+document.getElementById('next').onclick = function () { shiftWeek(1); };
+document.getElementById('today').onclick = function () { shiftWeek(0); };
+document.getElementById('print').onclick = function () { try { window.print(); } catch (e) { tmsg('Afdrukken lukt hier niet. Gebruik Kopieer tekst.'); } };
+document.getElementById('save').onclick = saveWeek;
+document.getElementById('ad').onclick = addHok;
+['hn', 'mi', 'bn'].forEach(function (id) { document.getElementById(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') addHok(); }); });
+document.getElementById('done').onclick = closeSheet;
+document.getElementById('scrim').onclick = closeSheet;
+document.getElementById('sc').addEventListener('click', function (e) {
+  var b = e.target.closest('button[data-h]');
+  if (b) write(iso(addDays(start, cur.d)), cur.a, b.dataset.h, { t: 0 });
+});
+
+var xmode = '', xjson = '', xn = 0, wfail = false, NOTES = [];
+function saveNotes() { try { localStorage.setItem('opm', JSON.stringify(NOTES)); } catch (e) {} }
+function nweek(n) { return n.w || iso(monday(new Date(n.t))); }
+function notesFor(s) { return NOTES.filter(function (n) { return n.s === s && !n.del && nweek(n) === iso(start); }).sort(function (p, q) { return q.t - p.t; }); }
+function notesBtn() {
+  var c = notesFor(stal).length;
+  return '<div class="nrow"><button class="btn" data-note="1">Opmerkingen' + (STALLEN.length > 1 ? ' stal ' + (stal + 1) : '') + (c ? ' (' + c + ')' : '') + '</button></div>';
+}
+function noteTime(t) {
+  var d = new Date(t);
+  return DAGEN[(d.getDay() + 6) % 7] + ' ' + d.getDate() + ' ' + MAANDEN[d.getMonth()] + ', ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+function renderNotes() {
+  var l = notesFor(stal);
+  document.getElementById('nt').textContent = 'Opmerkingen' + (STALLEN.length > 1 ? ' stal ' + (stal + 1) : '') + ', week ' + weekNr(start);
+  var ba = document.getElementById('nall');
+  ba.hidden = !l.length;
+  if (!nconf) ba.textContent = 'Alle opmerkingen van deze week verwijderen';
+  document.getElementById('nl').innerHTML = l.length ? l.map(function (n) {
+    return '<div class="nt"><small>' + noteTime(n.t) + '</small><p>' + esc(n.x) + '</p><button class="lnk" data-del="' + esc(n.id) + '">Verwijderen</button></div>';
+  }).join('') : '<span class="none">Nog geen opmerkingen</span>';
+}
+function openNotes() { document.getElementById('nerr').textContent = ''; document.getElementById('np').hidden = false; renderNotes(); }
+function noteWrite(id, data) {
+  if (!db) {
+    var n = NOTES.filter(function (x) { return x.id === id; })[0];
+    if (n) Object.assign(n, data); else NOTES.push(Object.assign({ id: id }, data));
+    saveNotes(); render(); renderNotes();
+    return;
+  }
+  q = q.then(function () {
+    var ref = db.doc('opmerkingen/' + id);
+    return ref.update(data).catch(function (e) { if (e && e.code === 'invalid_argument') return ref.set(data); throw e; });
+  }).catch(function () { wfail = true; document.getElementById('nerr').textContent = 'Opslaan is niet gelukt. Misschien mag je hier niet in schrijven.'; });
+}
+function attFill(i) {
+  var e = ATT[i], n = 0, L = {};
+  if (!e || e.done) return;
+  ATT.forEach(function (x) { if (!x.done && x.a === e.a && x.h === e.h && x.m === e.m) n += x.n; });
+  openSheet(sel, e.a);
+  try { L = JSON.parse(localStorage.getItem('laatste') || '{}'); } catch (x) {}
+  document.getElementById('hn').value = e.h;
+  document.getElementById('nb').value = String(Math.min(9, n || 1));
+  setReden(e.r || '');
+  setMiddel(e.m || '');
+  document.getElementById('bn').value = BATCHES[e.m] || e.b || L.b || '';
+  document.getElementById('ad').focus();
+}
+var nconf = 0;
+function noteDelete(id) {
+  if (!db) { NOTES = NOTES.filter(function (n) { return n.id !== id; }); saveNotes(); render(); renderNotes(); return; }
+  q = q.then(function () { return db.doc('opmerkingen/' + id).delete(); }).catch(function () { wfail = true; document.getElementById('nerr').textContent = 'Verwijderen is niet gelukt. Misschien mag je dit niet.'; });
+}
+function delAll() {
+  var l = notesFor(stal), b = document.getElementById('nall');
+  if (!l.length) return;
+  if (!nconf) { b.textContent = 'Tik nogmaals: ' + l.length + ' verwijderen'; nconf = setTimeout(function () { nconf = 0; renderNotes(); }, 4000); return; }
+  clearTimeout(nconf); nconf = 0;
+  l.forEach(function (n) { noteDelete(n.id); });
+}
+function addNote() {
+  var ta = document.getElementById('ni'), x = ta.value.trim().slice(0, 500);
+  document.getElementById('nerr').textContent = '';
+  if (!x) return;
+  var t = Date.now();
+  noteWrite('s' + stal + '-' + t.toString(36), { s: stal, t: t, d: iso(new Date()), w: iso(start), x: x });
+  ta.value = '';
+}
+document.getElementById('nadd').onclick = addNote;
+document.getElementById('ndone').onclick = function () { document.getElementById('np').hidden = true; };
+document.getElementById('nscrim').onclick = function () { document.getElementById('np').hidden = true; };
+document.getElementById('nl').addEventListener('click', function (e) { var b = e.target.closest('button[data-del]'); if (b) noteDelete(b.dataset.del); });
+document.getElementById('nall').onclick = delAll;
+function xmsg(t) { document.getElementById('xm').textContent = t; }
+function closeX() { document.getElementById('xp').hidden = true; }
+function readAll() {
+  return new Promise(function (res) {
+    if (!db) { res(JSON.parse(JSON.stringify(days))); return; }
+    var u = null, done = false;
+    u = db.collection('dagen').onSnapshot(function (snap) {
+      if (snap.metadata.fromCache || done) return;
+      done = true;
+      var o = {};
+      snap.docs.forEach(function (x) { o[x.id] = x.data(); });
+      if (u) u();
+      res(o);
+    }, function () { if (!done) { done = true; res(null); } });
+    setTimeout(function () { if (!done) { done = true; if (u) u(); res(null); } }, 10000);
+  });
+}
+function buildExport() {
+  return readAll().then(function (all) {
+    if (!all) return null;
+    var n = 0;
+    Object.keys(all).forEach(function (dt) {
+      var x = all[dt];
+      if (x && x.a) Object.keys(x.a).forEach(function (a) { Object.keys(x.a[a]).forEach(function (k) { if (tv(x.a[a][k]) > 0) n++; }); });
+    });
+    xn = n;
+    return { app: 'hokken', v: 1, naam: NAAM, ubn: UBN, stallen: STALLEN, koppel: KOPPEL, batches: BATCHES, dagen: all, opm: NOTES.filter(function (n) { return !n.del; }).map(function (n) { return { id: n.id, s: n.s, t: n.t, d: n.d, w: nweek(n), x: n.x }; }) };
+  });
+}
+function openX(mode) {
+  var ta = document.getElementById('xc');
+  xmode = mode; xjson = '';
+  document.getElementById('xp').hidden = false;
+  document.getElementById('xt').textContent = mode === 'ex' ? 'Exporteer gegevens' : 'Importeer gegevens';
+  document.getElementById('xh').textContent = mode === 'ex' ? 'Kopieer de code en stuur hem per app of mail naar je collega, of bewaar hem als bestand.' : 'Plak de code die je collega stuurde, of kies het bestand.';
+  document.getElementById('xa').textContent = mode === 'ex' ? 'Kopieer code' : 'Importeer';
+  document.getElementById('xb').textContent = mode === 'ex' ? 'Bewaar als bestand' : 'Kies bestand';
+  ta.value = ''; ta.readOnly = mode === 'ex';
+  xmsg(mode === 'ex' ? 'Gegevens ophalen…' : '');
+  if (mode !== 'ex') return;
+  buildExport().then(function (o) {
+    if (!o) { xmsg('De gegevens zijn nog niet bereikbaar. Probeer het later opnieuw.'); return; }
+    xjson = JSON.stringify(o);
+    packCode(xjson).then(function (c) {
+      ta.value = c;
+      xmsg(xn + ' behandelingen in deze code (' + c.length + ' tekens).' + (c.length > 30000 ? ' Tip: gebruik Bewaar als bestand, dat is betrouwbaarder.' : ''));
+    });
+  });
+}
+function copyCode() {
+  var ta = document.getElementById('xc');
+  if (!ta.value) return;
+  ta.select();
+  function ok() { xmsg('Code gekopieerd.'); }
+  function old() { try { document.execCommand('copy'); ok(); } catch (e) { xmsg('Selecteer de tekst en kopieer hem zelf.'); } }
+  try { navigator.clipboard.writeText(ta.value).then(ok, old); } catch (e) { old(); }
+}
+async function saveFile() {
+  if (!xjson) return;
+  try {
+    var f = new File([xjson], 'hokken-gegevens.json', { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Hokken gegevens' }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  try {
+    var dl = window.claude ? await claude.use('downloads') : null;
+    if (!dl) { xmsg('Bestand bewaren kan hier niet. Kopieer de code.'); return; }
+    await dl.save({ filename: 'hokken-gegevens.json', data: xjson });
+  } catch (e) { if (!e || e.code !== 'declined') xmsg('Bewaren is niet gelukt. Kopieer de code.'); }
+}
+async function packCode(json) {
+  try {
+    if (window.CompressionStream) {
+      var buf = await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+      var u = new Uint8Array(buf), s = '';
+      for (var i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192));
+      return 'HOKKEN2:' + btoa(s) + ':EINDE';
+    }
+  } catch (e) {}
+  return 'HOKKEN1:' + btoa(unescape(encodeURIComponent(json))) + ':EINDE';
+}
+async function parseCode(t) {
+  t = String(t || '').trim();
+  try {
+    var m = t.match(/HOKKEN([12]):([A-Za-z0-9+\/=\s]+?)(?::\s*E\s*I\s*N\s*D\s*E|$)/);
+    if (m) {
+      var bin = atob(m[2].replace(/\s/g, ''));
+      if (m[1] === '2') {
+        var bytes = Uint8Array.from(bin, function (c) { return c.charCodeAt(0); });
+        t = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+      } else t = decodeURIComponent(escape(bin));
+    } else {
+      var i = t.indexOf('{');
+      if (i > 0) t = t.slice(i);
+    }
+    var o = JSON.parse(t);
+    return o && o.app === 'hokken' && o.dagen && typeof o.dagen === 'object' ? o : null;
+  } catch (e) { return null; }
+}
+function clean(k, v) {
+  var s = v && typeof v === 'object' ? v : {}, t = +(v && typeof v === 'object' ? v.t : v);
+  if (!(t > 0)) return null;
+  return { t: t, h: String(s.h || k).replace(/[^0-9A-Za-z-]/g, '').slice(0, 6), m: String(s.m || '').slice(0, 40), b: String(s.b || '').slice(0, 30), n: Math.min(9, Math.max(1, Math.round(+s.n) || 1)), r: String(s.r || '').slice(0, 40), nw: !!s.nw };
+}
+function applySettings(o) {
+  var st = (Array.isArray(o.stallen) ? o.stallen : []).map(Number).filter(function (n) { return n > 0 && n < 100; });
+  if (!st.length) return;
+  var n = st.reduce(function (p, x) { return p + x; }, 0), kp = {}, naam = String(o.naam || '').slice(0, 60), ubn = String(o.ubn || '').replace(/\D/g, '').slice(0, 10);
+  REDENEN.forEach(function (r) { if (o.koppel && MIDDELEN.indexOf(o.koppel[r]) > -1) kp[r] = o.koppel[r]; });
+  var bt = {};
+  MIDDELEN.forEach(function (m) { if (o.batches && typeof o.batches[m] === 'string') bt[m] = o.batches[m].slice(0, 30); });
+  if (db) { db.doc('instellingen/algemeen').set({ afd: n, stallen: st, koppel: kp, batches: bt, naam: naam, ubn: ubn }).catch(function () {}); return; }
+  try { localStorage.setItem('afd', String(n)); localStorage.setItem('stallen', JSON.stringify(st)); localStorage.setItem('koppel', JSON.stringify(kp)); localStorage.setItem('bedrijf', JSON.stringify({ naam: naam, ubn: ubn })); } catch (e) {}
+  try { localStorage.setItem('batches', JSON.stringify(bt)); } catch (e) {}
+  AFD = n; STALLEN = st; KOPPEL = kp; BATCHES = bt; NAAM = naam; UBN = ubn; render();
+}
+function doImport() {
+  xmsg('Bezig…');
+  parseCode(document.getElementById('xc').value).then(function (o) {
+    if (!o) { xmsg('Dit is geen geldige of complete code. Plak de hele tekst (hij begint met HOKKEN) of kies het bestand.'); return; }
+    doImport2(o);
+  });
+}
+function doImport2(o) {
+  readAll().then(function (all) {
+    if (!all) { xmsg('De gegevens zijn nog niet bereikbaar. Probeer het later opnieuw.'); return; }
+    var n = 0;
+    wfail = false;
+    Object.keys(o.dagen).forEach(function (dt) {
+      var x = o.dagen[dt];
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dt) || !x || !x.a || typeof x.a !== 'object') return;
+      Object.keys(x.a).forEach(function (a) {
+        if (!/^\d{1,2}$/.test(a) || !x.a[a] || typeof x.a[a] !== 'object') return;
+        Object.keys(x.a[a]).forEach(function (k) {
+          if (!/^[0-9A-Za-z-]{1,20}$/.test(k)) return;
+          if (all[dt] && all[dt].a && all[dt].a[a] && all[dt].a[a][k] !== undefined) return;
+          var c = clean(k, x.a[a][k]);
+          if (!c) return;
+          write(dt, a, k, c); n++;
+        });
+      });
+    });
+    var nn = 0;
+    if (Array.isArray(o.opm)) o.opm.forEach(function (m) {
+      if (!m || !/^[0-9A-Za-z-]{1,40}$/.test(String(m.id)) || NOTES.some(function (z) { return z.id === m.id; })) return;
+      var s = Math.round(+m.s), t = +m.t, x = String(m.x || '').slice(0, 500);
+      if (!(s >= 0 && s < 20) || !(t > 0) || !x) return;
+      noteWrite(m.id, { s: s, t: t, d: /^\d{4}-\d{2}-\d{2}$/.test(m.d) ? m.d : iso(new Date(t)), w: /^\d{4}-\d{2}-\d{2}$/.test(m.w) ? m.w : iso(monday(new Date(t))), x: x }); nn++;
+    });
+    if (!AFD) applySettings(o);
+    q = q.then(function () { xmsg(wfail ? 'Een deel is niet gelukt. Misschien mag je hier niet in schrijven.' : n + ' behandelingen en ' + nn + ' opmerkingen toegevoegd.'); });
+  });
+}
+document.getElementById('xbtn').onclick = function () { openX('ex'); };
+document.getElementById('ibtn').onclick = function () { openX('im'); };
+document.getElementById('xa').onclick = function () { if (xmode === 'ex') copyCode(); else doImport(); };
+document.getElementById('xb').onclick = function () { if (xmode === 'ex') saveFile(); else document.getElementById('xf').click(); };
+document.getElementById('xdone').onclick = closeX;
+document.getElementById('xscrim').onclick = closeX;
+document.getElementById('xf').addEventListener('change', function (e) {
+  var f = e.target.files && e.target.files[0];
+  if (!f) return;
+  var r = new FileReader();
+  r.onload = function () { document.getElementById('xc').value = String(r.result); xmsg('Bestand gelezen. Tik op Importeer.'); };
+  r.readAsText(f);
+  e.target.value = '';
+});
+var sel0 = document.getElementById('mi');
+MIDDELEN.concat(['Anders']).forEach(function (n) { var o = document.createElement('option'); o.value = n; o.textContent = n === 'Anders' ? 'Ander middel' : n; sel0.appendChild(o); });
+sel0.addEventListener('change', function () { var x = document.getElementById('mx'); x.hidden = sel0.value !== 'Anders'; if (!x.hidden) x.focus(); fillBatch(); });
+var sel1 = document.getElementById('re');
+REDENEN.concat(['Anders']).forEach(function (n) { var o = document.createElement('option'); o.value = n; o.textContent = n === 'Anders' ? 'Andere reden' : n; sel1.appendChild(o); });
+sel1.addEventListener('change', function () { var x = document.getElementById('rx'); x.hidden = sel1.value !== 'Anders'; if (!x.hidden) x.focus(); if (KOPPEL[sel1.value]) { setMiddel(KOPPEL[sel1.value]); fillBatch(); } });
+document.getElementById('cfg').onclick = function () { setup = true; render(); };
+document.getElementById('bedr').onclick = function () { setup = true; render(); };
+document.getElementById('tabs').addEventListener('click', function (e) { var b = e.target.closest('button[data-s]'); if (b) { stal = +b.dataset.s; render(); } });
+document.getElementById('app').addEventListener('input', function (e) {
+  if (e.target.id !== 'stn') return;
+  document.getElementById('stl').innerHTML = stalFields(Math.max(1, Math.min(9, Math.round(+e.target.value) || 1)));
+});
+render();
+(async function () {
+  try { db = window.claude ? await claude.use('db') : null; } catch (e) { db = null; }
+  if (!db) { days = loadLocal(); setStatus('Gedeeld opslaan is hier niet beschikbaar. Alles blijft alleen op dit toestel.'); }
+  if (db) {
+    db.collection('opmerkingen').onSnapshot(function (snap) { NOTES = snap.docs.map(function (x) { var d = Object.assign({}, x.data()); d.id = x.id; return d; }); render(); if (!document.getElementById('np').hidden) renderNotes(); }, function () {});
+    db.doc('instellingen/algemeen').onSnapshot(function (s) {
+      if (!s.exists && s.metadata.fromCache) return;
+      var d = s.exists && s.data();
+      AFD = d && +d.afd > 0 ? +d.afd : 0;
+      var st = d && Array.isArray(d.stallen) ? d.stallen.map(Number).filter(function (n) { return n > 0; }) : [];
+      if (st.length) AFD = st.reduce(function (p, n) { return p + n; }, 0);
+      STALLEN = st.length ? st : (AFD ? [AFD] : []);
+      KOPPEL = (d && d.koppel) || {};
+      BATCHES = (d && d.batches) || {};
+      NAAM = (d && d.naam) || ''; UBN = (d && d.ubn) || '';
+      ready = true; render(); if (cur) renderSheet();
+    }, function () {});
+  } else {
+    try { NOTES = JSON.parse(localStorage.getItem('opm') || '[]'); } catch (e) { NOTES = []; }
+    try { AFD = +localStorage.getItem('afd') || 0; var B = JSON.parse(localStorage.getItem('bedrijf') || '{}'); NAAM = B.naam || ''; UBN = B.ubn || ''; var S = JSON.parse(localStorage.getItem('stallen') || '[]').map(Number).filter(function (n) { return n > 0; }); if (S.length) AFD = S.reduce(function (p, n) { return p + n; }, 0); STALLEN = S.length ? S : (AFD ? [AFD] : []); KOPPEL = JSON.parse(localStorage.getItem('koppel') || '{}'); BATCHES = JSON.parse(localStorage.getItem('batches') || '{}'); } catch (e) { AFD = 0; }
+    ready = true;
+  }
+  subscribe(); render();
+})();
+</script>
+</body>
+</html>
